@@ -208,6 +208,43 @@ img {
     font-size: 0px;
 }
 
+/* Project entry: image at 1 - 1/φ of the column, text beside it. */
+.project {
+    display: flow-root;
+}
+
+.project > p:first-child {
+    float: left;
+    width: 38.2%;
+    margin: 0.3em 1.5em 0.5em 0;
+}
+
+.project > p:first-child img {
+    width: 100%;
+}
+
+.project > p + p {
+    margin-top: 0;
+    hyphens: auto;
+}
+
+/* Entry titles link to the project's page but keep reading as headings. */
+h1 > a:not(.anchor) {
+    color: inherit;
+}
+
+.read-more {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .project > p:first-child {
+        float: none;
+        width: auto;
+        margin: 0 0 1em 0;
+    }
+}
+
 figcaption {
     margin-top: 0.5ch;
     text-align: center;
