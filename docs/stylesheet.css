@@ -144,13 +144,17 @@ h3 {
     margin-top: 1em;
 }
 
-/* Per-heading deep-link anchors (added by heading-anchors.lua). */
+/* Per-heading deep-link anchors (added by heading-anchors.lua). They hang in
+   the margin left of the heading, so heading text stays aligned with the body. */
 h1, h2, h3 {
+    position: relative;
     scroll-margin-top: 0.8em;
 }
 
 .anchor {
-    margin-left: 0.35em;
+    position: absolute;
+    right: 100%;
+    padding-right: 0.35em;
     color: var(--accent);
     text-decoration: none;
     font-weight: normal;
