@@ -317,6 +317,19 @@ footer {
     margin-bottom: 2em;
 }
 
+/* Footer links (Privacy) take the footer's own text color: findable by a faint
+   underline, without the accent color competing with the page. */
+footer a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+}
+
+footer a:hover {
+    text-decoration-color: currentColor;
+}
+
 /* Dark-mode toggle — fixed in the top-right corner. Hidden until JS enables
    it (progressive enhancement), then shows a moon in light mode / sun in dark. */
 .theme-toggle {
