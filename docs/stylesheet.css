@@ -330,6 +330,60 @@ footer a:hover {
     text-decoration-color: currentColor;
 }
 
+/* Contact form on the imprint page, in the same style as the notes page. */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    max-width: 36em;
+    margin-top: 1em;
+}
+
+.contact-label {
+    font-weight: bold;
+    margin-top: 0.6em;
+}
+
+.contact-input,
+.contact-button {
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.2ch;
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 16px;
+}
+
+.contact-input {
+    padding: 0.5em;
+}
+
+.contact-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.contact-message {
+    resize: vertical;
+}
+
+.contact-button {
+    align-self: flex-start;
+    margin-top: 1em;
+    font-weight: bold;
+    padding: 0.5em 1.2em;
+    cursor: pointer;
+}
+
+.contact-button:hover {
+    border-color: var(--accent);
+}
+
+/* Spam trap: hidden from people, filled in by bots, rejected by Forminit. */
+.contact-trap {
+    display: none !important;
+}
+
 /* Dark-mode toggle — fixed in the top-right corner. Hidden until JS enables
    it (progressive enhancement), then shows a moon in light mode / sun in dark. */
 .theme-toggle {
