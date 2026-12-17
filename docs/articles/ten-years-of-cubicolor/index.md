@@ -3,6 +3,7 @@ date: "December 2026"
 title: "Ten Years of Cubicolor"
 subtitle: "Rewriting a Puzzle Game Against Nothing but the Operating System"
 description: "How a 2016 puzzle game went from Java and libGDX to Godot to a C# rewrite that talks to Metal, Direct3D and Vulkan directly, without breaking a single save."
+image: "https://srseil.com/articles/ten-years-of-cubicolor/normal-03-2016-2026.png"
 ---
 
 In March 2016 I released [Cubicolor](https://store.steampowered.com/app/454190/Cubicolor/?utm_source=blog&utm_medium=article&utm_campaign=rewrite-article) on Steam, a small puzzle game about a cube that rolls across a board of colored tiles. The rules fit in one sentence: pick up the colors the board asks for and reach the exit, all on one single path. There are 48 levels, a piano soundtrack, and not much else.
