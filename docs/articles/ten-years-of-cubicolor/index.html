@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=12.0, minimum-scale=1.0, user-scalable=yes">
+	<title>Ten Years of Cubicolor — Stefan Seil</title>
+	<meta name="description" content="How a 2016 puzzle game went from Java and libGDX to Godot to a C# rewrite that talks to Metal, Direct3D and Vulkan directly, without breaking a single save." />
+	<link rel="canonical" href="https://srseil.com/articles/ten-years-of-cubicolor/" />
+
+	<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+	<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+	<link rel="shortcut icon" href="/favicon/favicon.ico" />
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+	<meta name="apple-mobile-web-app-title" content="Stefan Seil" />
+	<link rel="manifest" href="/favicon/site.webmanifest" />
+	<meta name="theme-color" id="theme-color-meta" content="#f8f9fd" />
+	<script>
+		// Three-state theme control: "auto" follows the OS (and keeps following
+		// it live), "light"/"dark" pin a choice. Applied before paint to avoid a
+		// flash of the wrong colors. "auto" is represented by no stored value.
+		(function () {
+			var mq = window.matchMedia("(prefers-color-scheme: dark)");
+			function storedMode() {
+				try { return localStorage.getItem("theme") || "auto"; } catch (e) { return "auto"; }
+			}
+			function systemTheme() {
+				return mq.matches ? "dark" : "light";
+			}
+			function apply(mode) {
+				var theme = mode === "auto" ? systemTheme() : mode;
+				var root = document.documentElement;
+				root.setAttribute("data-theme", theme);
+				root.setAttribute("data-theme-mode", mode);
+				root.classList.add("js");
+				var meta = document.getElementById("theme-color-meta");
+				if (meta) meta.setAttribute("content", theme === "dark" ? "#1e2027" : "#f8f9fd");
+				var btn = document.getElementById("theme-toggle");
+				if (btn) btn.title = "Theme: " + mode;
+			}
+			apply(storedMode());
+			// Follow OS changes live, but only while the mode is "auto".
+			function onSystemChange() {
+				if (storedMode() === "auto") apply("auto");
+			}
+			if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+			else if (mq.addListener) mq.addListener(onSystemChange);
+			window.__cycleTheme = function () {
+				var order = ["auto", "light", "dark"];
+				var next = order[(order.indexOf(storedMode()) + 1) % order.length];
+				try {
+					if (next === "auto") localStorage.removeItem("theme");
+					else localStorage.setItem("theme", next);
+				} catch (e) {}
+				apply(next);
+			};
+		})();
+	</script>
+
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Stefan Seil's Blog" />
+	<meta property="og:title" content="Ten Years of Cubicolor" />
+	<meta property="og:description" content="How a 2016 puzzle game went from Java and libGDX to Godot to a C# rewrite that talks to Metal, Direct3D and Vulkan directly, without breaking a single save." />
+	<meta property="og:url" content="https://srseil.com/articles/ten-years-of-cubicolor/" />
+	<meta property="og:image" content="https://srseil.com/index.jpg" />
+	<meta name="twitter:card" content="summary_large_image" />
+
+	<link href="/stylesheet.css" rel="stylesheet" />
+	<link href="/fonts/fonts.css" rel="stylesheet" />
+</head>
+<body>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme (auto, light, dark)">
+	<svg class="icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+	<svg class="icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+	<svg class="icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+</button>
+<header>
+	<div class="header-container">
+		<a class="header-nav" href="/">Stefan Seil's Blog</a>
+		<hr />
+		<div class="header-nav-row">
+			<a class="header-nav" href="/about/">About</a>
+			<a class="header-nav" href="/projects/">Projects</a>
+			<a class="header-nav" href="https://github.com/srseil" target="_blank" rel="noopener noreferrer">Github</a>
+			<a class="header-nav" href="https://www.linkedin.com/in/srseil" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+		</div>
+	</div>
+</header>
+<main>
+<p class="title-date">December 2026</p>
+<p class="title-name">Ten Years of Cubicolor</p>
+<p class="title-caption">Rewriting a Puzzle Game Against Nothing but the Operating System</p>
+<hr/>
+<p>In March 2016 I released <a href="https://store.steampowered.com/app/454190/Cubicolor/?utm_source=blog&amp;utm_medium=article&amp;utm_campaign=rewrite-article">Cubicolor</a> on Steam, a small puzzle game about a cube that rolls across a board of colored tiles. The rules fit in one sentence: pick up the colors the board asks for and reach the exit, all on one single path. There are 48 levels, a piano soundtrack, and not much else.</p>
+<figure>
+<img src="genius-12.png" alt="" width="1920" height="1080" />
+<figcaption>Cubicolor 2.0, the twelfth level of the Genius difficulty</figcaption>
+</figure>
+<p>This December, version 2.0 went out. It is the third implementation of the same game. The levels are the same, byte for byte, and so is everything a player would recognize. Underneath, nothing is left: the game is now written in C# and talks directly to Metal on macOS, Direct3D 11 on Windows and Vulkan on Linux, with no engine, no framework and no third-party libraries. The only native library it ships is Steam’s own.</p>
+<p>I’ve long wanted to build software that can be handed off as done, and I think the way there is to depend on as little as possible, and only on stable interfaces. Cubicolor turned out to be the test case. This article is about why the game needed rewriting at all, what it looks like now, and what I’d tell myself in 2016.</p>
+<h1 id="java-and-libgdx"><a href="#java-and-libgdx" class="anchor" aria-hidden="true" tabindex="-1">#</a>2016: Java and libGDX</h1>
+<p>The first version was written in Java with <a href="https://libgdx.com/">libGDX</a>, which was a very reasonable choice at the time: one codebase for Windows, macOS and Linux (and, in theory, Android and the web), OpenGL underneath, and a friendly community. Steam builds shipped with a Java runtime bundled in, so players didn’t have to install one.</p>
+<p>Ten years later, that bundled runtime was the problem. It was a 2016 JRE built for Intel Macs, and the game stored its saves and settings in its own install directory, which modern operating systems increasingly don’t like. Mac and Linux players were still getting exactly this build until this December.</p>
+<h1 id="godot"><a href="#godot" class="anchor" aria-hidden="true" tabindex="-1">#</a>2018: Godot</h1>
+<p>In 2018 I ported the game to <a href="https://godotengine.org/">Godot</a> 3. The idea was to stop maintaining my own little engine and let a real one take care of the platforms. The Godot version only ever went out for Windows, so from then on Windows players had one game and Mac and Linux players another.</p>
+<p>When I went back to the Godot version this autumn to use it as the reference for the rewrite, I found a bug I had shipped eight years earlier: <strong>the settings were never saved.</strong> Godot wrote them to a <code>project.godot</code> file in the working directory, but at startup it only read the copy packed into the game. Every Windows player’s settings reset on every launch, and their last choices had been sitting unread in the install folder ever since.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>I don’t blame libGDX or Godot for any of this, both did what they promised. The problem was the same in both versions: almost everything between my code and the player’s computer was someone else’s code. I had frozen it at whatever version was current when I shipped, and from then on it only got older, while the operating systems around it kept changing.</p>
+<h1 id="nothing-but-the-operating-system"><a href="#nothing-but-the-operating-system" class="anchor" aria-hidden="true" tabindex="-1">#</a>2026: Nothing but the operating system</h1>
+<p>For the third version I went the other way: instead of picking a layer that hides the platforms, the game talks to each platform’s own APIs.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>macOS</th>
+<th>Windows</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window and input</td>
+<td>AppKit</td>
+<td>Win32</td>
+<td>X11</td>
+</tr>
+<tr>
+<td>Graphics</td>
+<td>Metal</td>
+<td>Direct3D 11</td>
+<td>Vulkan</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Core Audio</td>
+<td>WASAPI</td>
+<td>ALSA</td>
+</tr>
+<tr>
+<td>Controllers</td>
+<td>GameController</td>
+<td>XInput</td>
+<td>evdev</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>Core Text</td>
+<td>DirectWrite</td>
+<td>FreeType and HarfBuzz</td>
+</tr>
+</tbody>
+</table>
+<p>Everything is called from C# through P/Invoke, compiled ahead of time with .NET’s NativeAOT into a single executable per platform. On Linux that means calling a handful of system libraries that every desktop distribution ships, on macOS and Windows only what comes with the operating system.</p>
+<p>That sounds like a lot of work, and it is more code than using an engine: about 16,000 lines in total, half of it the three platform layers and renderers. But each piece turned out to be smaller than I expected, because the game itself asks for so little: one orthographic camera, one light, alpha fades, some text. Each renderer is around a thousand lines, Vulkan’s about two thousand, because Vulkan makes you spell out everything.</p>
+<h2 id="generating-instead-of-loading"><a href="#generating-instead-of-loading" class="anchor" aria-hidden="true" tabindex="-1">#</a>Generating instead of loading</h2>
+<p>What made the dependency-free approach practical was taking the art style seriously: almost everything in Cubicolor is simple enough to generate in code.</p>
+<figure>
+<img src="normal-03-2016-2026.png" alt="" width="1101" height="560" />
+<figcaption>The third level of Normal in the 2016 version (left) and in 2.0 (right), where every shape is generated in code</figcaption>
+</figure>
+<ul>
+<li><strong>The cube and the tiles</strong> used to be meshes exported from Blender. They are now rounded boxes generated at startup, with smooth normals that also fixed some visible triangle seams in the old models.</li>
+<li><strong>The tile symbols</strong> were 1536-pixel textures. They are now signed distance fields in the shader, sharp at any resolution.</li>
+<li><strong>The coloring effect,</strong> where paint creeps up the cube’s sides and closes over the top, used to be 30 animation frames of 2048×2048 masks. It is now a single shader that computes each point’s distance from the cube’s bottom edge and compares it with time. It looks the same, only smoother.</li>
+<li><strong>The sound effects</strong> are synthesized when the game starts, in a few milliseconds. This also fixed something I hadn’t noticed in 2016: two of the recordings the original sounds were edited from now carry licenses that require attribution, one of them for non-commercial use only.</li>
+<li><strong>The music</strong> is the one thing that couldn’t be generated: Kevin MacLeod’s <em>Relaxing Piano Music</em>, 25 minutes of it. To avoid pulling in a library just to play it, the game has its own Ogg Vorbis decoder, written from the specification. It decodes the whole track about 300 times faster than it plays, which is good enough in my book.</li>
+</ul>
+<figure>
+<img src="coloring.png" alt="" width="1280" height="720" />
+<figcaption>The coloring effect is now a shader: paint creeping up the cube as it rolls onto a red tile</figcaption>
+</figure>
+<p>The result is that the game has no asset pipeline at all besides the levels, the fonts and the music. As a side effect, the store images and screenshots are rendered by the game itself, at whatever size Steam asks for.</p>
+<p>The downloads also got smaller. The Godot build for Windows was about 225 MB, the new one is 34 MB and most of that is the music. The macOS version went from 82 MB to 41 MB, and that is a universal app with both Apple silicon and Intel code in it.</p>
+<h2 id="three-renderers-one-game"><a href="#three-renderers-one-game" class="anchor" aria-hidden="true" tabindex="-1">#</a>Three renderers, one game</h2>
+<p>The obvious objection is that three platform layers means three times the bugs. In practice, the part that differs between platforms is narrow: each layer implements the same few interfaces (window, input, renderer, audio output, glyph rasterizer), and everything above them is shared. The rules of the puzzle are a separate project that cannot see the platform at all.</p>
+<p>The bigger risk is the three shader languages (Metal Shading Language, HLSL and GLSL), which have to be kept in step by hand. For a game with two shaders that’s fine. For a bigger game I’d think about sharing more of the shader code among the different backends.</p>
+<h1 id="not-losing-a-single-save"><a href="#not-losing-a-single-save" class="anchor" aria-hidden="true" tabindex="-1">#</a>Not losing a single save</h1>
+<p>The one requirement I set for the rewrite was that no player loses their progress. That was more involved than it sounds, because there were two old save formats in four places:</p>
+<ul>
+<li>The Java version kept an XML file in the install directory.</li>
+<li>The Godot version kept three bytes in Godot’s user data folder, one per difficulty.</li>
+<li>A Windows player from 2016 might have both, since the Godot version never migrated the Java saves.</li>
+</ul>
+<p>The new version reads all of them on every start and takes, for each difficulty, the furthest progress found anywhere. Since progress only ever grows, merging is always safe. The old files are never changed or deleted, so a player can still switch back to the old version on a Steam beta branch. Settings are imported once, including the Godot settings that were never read.</p>
+<p>There was one more trap: as far as I know, when an update no longer contains a file that the old version shipped, Steam removes it from the player’s disk. The Java version had shipped a default empty save file, which players’ real saves had overwritten in place. A careless update could have deleted every Mac and Linux player’s progress before the new game ever got to read it. The new builds keep those files in place, and Steam is told never to touch them.</p>
+<p>All of this was tested the only way that really counts: on real Steam installs, on all three systems, by installing the old public build, playing a few levels, switching to the new build on a beta branch, checking that the progress was there, and switching back.</p>
+<h1 id="testing-without-looking"><a href="#testing-without-looking" class="anchor" aria-hidden="true" tabindex="-1">#</a>Testing without looking</h1>
+<p>Most of the checking was done without opening a window. The game can run headless: it renders into an offscreen image and takes commands from a script (<code>click "Play"</code>, <code>moves LBLFLBL</code>, <code>screenshot done.png</code>). A test plays the entire game, all 48 levels from the first start through every menu and setting to Quit, and fails on any warning. It runs in about two minutes on each platform.</p>
+<p>A solver searches every level and proves that each one is still solvable, and the recorded solutions are replayed on every build. For levels I designed ten years ago, it was reassuring to have that proof.</p>
+<p>The things a script can’t judge (how it feels with a controller, whether fullscreen behaves on two monitors, whether the synthesized sounds are close enough) I checked by hand.</p>
+<h1 id="how-it-was-built"><a href="#how-it-was-built" class="anchor" aria-hidden="true" tabindex="-1">#</a>How it was built</h1>
+<p>The rewrite was built with Claude Code: Claude wrote the code, I decided what to build, set the constraints, and checked the results.</p>
+<p>I want to be plain about this, because it is the only reason version 2.0 exists at all. I have a day job, and the free time I have for games goes to new ones. Porting a ten-year-old puzzle game to three graphics APIs, writing an audio decoder and digging through two old save formats is not something I would ever have found the time for. With Claude Code, it took about a dozen evenings across six weeks of my free time, from the first plan in late October to the release in early December.</p>
+<p>It wasn’t a matter of typing one prompt and waiting. The work followed a written plan that we revised as things came up, and every decision along the way (Ogg Vorbis over a simpler format, hand-written GLSL over cross-compiled HLSL, which glibc version to require) was made, and written down, as we went. Some things only a human could judge: whether the synthesized sounds were close enough to the originals, how the game felt with a controller, whether it behaved properly on two monitors. And the save migration was tested on real Steam installs on my own machines.</p>
+<p>What made it work, I think, is the headless mode described above. An agent can’t look at a window, but it can run a script, read a log and look at a screenshot. Once the game could be played, checked and photographed entirely from the command line, Claude could verify its own work on all three platforms, and I could spend my time on the parts that needed me.</p>
+<h1 id="is-it-finished-now"><a href="#is-it-finished-now" class="anchor" aria-hidden="true" tabindex="-1">#</a>Is it finished now?</h1>
+<p>The best bet for longevity, I think, is to code against a stable interface maintained by someone with a vested interest in keeping it alive. The operating systems’ own APIs are the most stable interfaces a desktop program can depend on: Win32 still runs programs from the nineties, and Apple and the Linux desktops have kept AppKit, X11 and ALSA working for decades, if not always gracefully.</p>
+<p>That is not a guarantee. Apple dropped 32-bit apps and OpenGL is on its way out there, X11 will eventually give way to Wayland, Direct3D 11 will one day be old the way Direct3D 9 is now. But each of these is one layer, in one folder of the code, and replacing one is a contained piece of work rather than a port of the whole game. That’s the real difference from 2016: not that nothing will ever need to change again, but that when it does, I’ll know exactly where.</p>
+<p>Cubicolor 2.0 is <a href="https://store.steampowered.com/app/454190/Cubicolor/?utm_source=blog&amp;utm_medium=article&amp;utm_campaign=rewrite-article">on Steam</a> for Windows, macOS and Linux. If you played it ten years ago, your progress should still be there. If it isn’t, I’d really like to know.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>This was a quirk of how Godot 3 handles project settings in an exported game, and my mistake for relying on it. The new version reads those orphaned files once, as the best available guess of what each player wanted.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</main>
+<footer>
+© <span id="footer-year">YEAR</span> — Stefan Seil · <a href="/imprint/">Imprint</a> · <a href="/privacy/">Privacy</a>
+</footer>
+<div class="wading" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"></svg></div>
+<script src="/wading.js" defer></script>
+<script>
+	document.getElementById("footer-year").textContent = new Date().getFullYear();
+	var themeToggle = document.getElementById("theme-toggle");
+	if (themeToggle) {
+		themeToggle.addEventListener("click", window.__cycleTheme);
+		themeToggle.title = "Theme: " + (document.documentElement.getAttribute("data-theme-mode") || "auto");
+	}
+</script>
+<script data-goatcounter="https://srseil.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

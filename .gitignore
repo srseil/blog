@@ -1,4 +1,6 @@
 .DS_Store
 .claude/
 
-docs/articles/
+# Articles stay local, except the ones published on their own.
+docs/articles/*
+!docs/articles/ten-years-of-cubicolor/
